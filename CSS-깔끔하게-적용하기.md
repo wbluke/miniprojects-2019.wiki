@@ -16,8 +16,8 @@ absolute, inline-block 같은 건 이미 다 클래스로 존재한다.
 그리고 padding과 margin은 5단위로 나누어진 클래스들이 존재하므로, 5의 배수로 스타일이 적용되고 있다면 해당 클래스가 있는지 꼭 찾아보고 적용하자.
 
 ```html
-<div class="card absolute inline-block mrg-btm-15" 
-        style="width:350px; margin-top:390px;">
+<div class="card absolute inline-block mrg-btm-15" style="width:350px; 
+        margin-top:390px;">
     <!-- something -->
 </div>
 ```
