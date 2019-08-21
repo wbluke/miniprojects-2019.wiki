@@ -1,3 +1,4 @@
+## jsessionId는 처음 세션이 생성되었을 때만 url 뒤에 붙는다(기본 설정)
 ### 세션 기본 설정
 스프링 프레임 워크에서 Tomcat 서버는 HttpSession을 최초 호출시 URL에 jsessionId를 붙인다.
 
