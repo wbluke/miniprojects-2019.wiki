@@ -7,3 +7,4 @@
   - [배포 환경 공유](https://github.com/wbluke/miniprojects-2019/wiki/%EB%B0%B0%ED%8F%AC-%ED%99%98%EA%B2%BD-%EA%B3%B5%EC%9C%A0)
   - [자바스크립트 구조화하기](https://github.com/wbluke/miniprojects-2019/wiki/%EC%9E%90%EB%B0%94%EC%8A%A4%ED%81%AC%EB%A6%BD%ED%8A%B8-%EA%B5%AC%EC%A1%B0%ED%99%94%ED%95%98%EA%B8%B0)
   - [CSS 깔끔하게 적용하기](https://github.com/wbluke/miniprojects-2019/wiki/CSS-%EA%B9%94%EB%81%94%ED%95%98%EA%B2%8C-%EC%A0%81%EC%9A%A9%ED%95%98%EA%B8%B0)
+  - [jsessionId 기본 설정](https://github.com/wbluke/miniprojects-2019/wiki/jsessionId-%EA%B8%B0%EB%B3%B8-%EC%84%A4%EC%A0%95)
