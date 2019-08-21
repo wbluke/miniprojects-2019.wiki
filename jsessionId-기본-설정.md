@@ -8,3 +8,6 @@
 ### URL에 jsessionId 붙이지 않기
 application.properties에서 다음과 같이 설정하면 처음부터 URL에 jsessionId를 붙이지 않는다.
 > server.servlet.session.tracking-modes=COOKIE
+
+
+참고 : https://offbyone.tistory.com/339
