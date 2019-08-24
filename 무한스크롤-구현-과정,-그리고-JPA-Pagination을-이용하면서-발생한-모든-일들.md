@@ -56,4 +56,26 @@ public List<ArticleResponse> getArticlePages(@RequestParam(value = "lastArticleI
 }
 ```
 
-.... 계속 편집 중
+```java
+// ArticleService
+
+public List<ArticleResponse> getArticlePages(Long lastArticleId, int size) {
+    PageRequest pageRequest = PageRequest.of(0, size);
+    Page<Article> articles = articleRepository.findArticlesByPages(lastArticleId, pageRequest);
+
+    return articles.stream().map(ArticleAssembler::toDto).collect(Collectors.toList());
+}
+```
+
+Pagable 구현체인 PageRequest의 생성자는 Deprecated 상태라, static factory method인 of로 생성합니다.  
+
+```java
+// ArticleRepository
+
+@Query(value = "SELECT a FROM Article a WHERE a.id < :lastArticleId ORDER BY a.id DESC")
+Page<Article> findArticlesByPages(@Param("lastArticleId") Long lastArticleId, Pageable pageable);
+```
+
+위와 같이 JPQL로 구현하면 원하는 page를 가져올 수 있습니다.
+
+... 계속 쓰는 중
