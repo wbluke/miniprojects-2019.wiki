@@ -9,3 +9,4 @@
   - [자바스크립트 구조화하기](https://github.com/wbluke/miniprojects-2019/wiki/%EC%9E%90%EB%B0%94%EC%8A%A4%ED%81%AC%EB%A6%BD%ED%8A%B8-%EA%B5%AC%EC%A1%B0%ED%99%94%ED%95%98%EA%B8%B0)
   - [CSS 깔끔하게 적용하기](https://github.com/wbluke/miniprojects-2019/wiki/CSS-%EA%B9%94%EB%81%94%ED%95%98%EA%B2%8C-%EC%A0%81%EC%9A%A9%ED%95%98%EA%B8%B0)
   - [jsessionId 기본 설정](https://github.com/wbluke/miniprojects-2019/wiki/jsessionId-%EA%B8%B0%EB%B3%B8-%EC%84%A4%EC%A0%95)
+  - [메소드에서 파라미터 순서를 쉽게 바꾸는 Intellij 단축키](https://github.com/wbluke/miniprojects-2019/wiki/%EB%A9%94%EC%86%8C%EB%93%9C%EC%97%90%EC%84%9C-%ED%8C%8C%EB%9D%BC%EB%AF%B8%ED%84%B0-%EC%88%9C%EC%84%9C%EB%A5%BC-%EC%89%BD%EA%B2%8C-%EB%B0%94%EA%BE%B8%EB%8A%94-Intellij-%EB%8B%A8%EC%B6%95%ED%82%A4)
