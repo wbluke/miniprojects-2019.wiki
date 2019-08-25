@@ -217,4 +217,46 @@ cheese10yun님의 글에 따르면 `Article 테이블을 FULL Scan 진행해서 
 
 아무튼 그래서 @ManyToOne 관계인 Member만 fetch join으로 가져오기로 하고 다른 @OneToMany 관계는 따로 가져오기로 결정했습니다.  
 
-... 계속 쓰는 중
+---
+
+### Follow 중인 사람들의 게시물 가져오기
+
+이제 해당 JPQL에 팔로우하는 Member들의 게시물을 가져오라고 조건을 추가해 줍니다.  
+
+```java
+// ArticleService
+
+public List<ArticleResponse> getArticlePages(Long lastArticleId, int size, Long memberId) {
+    // 로그인 Member가 follow 중인 List<Member>
+    List<Member> followers = findFollowersByMemberId(memberId);
+
+    // List<Member>에 현재 로그인 Member 추가 (내 글도 피드에 보여주어야 하므로) 
+    addLoginMemberTo(followers, memberId);
+
+    PageRequest pageRequest = PageRequest.of(0, size);
+    Page<Article> articles = articleRepository.findArticlesByPages(lastArticleId, followers, pageRequest);
+
+    return articles.stream().map(ArticleAssembler::toDto).collect(Collectors.toList());
+}
+
+private List<Member> findFollowersByMemberId(Long memberId) {
+    List<Long> followingsIds = followService.findFollowingsIds(memberId);
+    return memberService.findByIds(followingsIds);
+}
+
+private void addLoginMemberTo(List<Member> followers, Long memberId) {
+    followers.add(memberService.findById(memberId));
+}
+```
+
+피드에는 나의 게시물도 포함해서 나와야하므로, follower list에 나 자신(login한 Member)도 추가해줍니다.  
+
+```java
+@Query(value = "SELECT a FROM Article a JOIN FETCH a.author WHERE a.id < :lastArticleId AND a.author IN :members ORDER BY a.id DESC",
+        countQuery = "SELECT count(a) FROM Article a JOIN a.author WHERE a.id < :lastArticleId AND a.author IN :members")
+Page<Article> findArticlesByPages(@Param("lastArticleId") Long lastArticleId, @Param("members") List<Member> members, Pageable pageable);
+```
+
+`IN` 키워드를 써서 author가 members에 포함되는 게시글들만 가져오도록 합니다.  
+
+이렇게 JPA 페이지네이션을 활용하여 팔로우한 사람들의 글을 무한 스크롤로 구현해 보았습니다. :)  
