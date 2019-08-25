@@ -11,4 +11,4 @@
   - [jsessionId 기본 설정](https://github.com/wbluke/miniprojects-2019/wiki/jsessionId-%EA%B8%B0%EB%B3%B8-%EC%84%A4%EC%A0%95)
   - [메소드에서 파라미터 순서를 쉽게 바꾸는 Intellij 단축키](https://github.com/wbluke/miniprojects-2019/wiki/%EB%A9%94%EC%86%8C%EB%93%9C%EC%97%90%EC%84%9C-%ED%8C%8C%EB%9D%BC%EB%AF%B8%ED%84%B0-%EC%88%9C%EC%84%9C%EB%A5%BC-%EC%89%BD%EA%B2%8C-%EB%B0%94%EA%BE%B8%EB%8A%94-Intellij-%EB%8B%A8%EC%B6%95%ED%82%A4)
   - [BindingResult는 @Valid 바로 뒤에 붙여야 된다.
-]https://github.com/wbluke/miniprojects-2019/wiki/BindingResult%EB%8A%94-@Valid-%EB%B0%94%EB%A1%9C-%EB%92%A4%EC%97%90-%EB%B6%99%EC%97%AC%EC%95%BC-%EB%90%9C%EB%8B%A4.
+](https://github.com/wbluke/miniprojects-2019/wiki/BindingResult%EB%8A%94-@Valid-%EB%B0%94%EB%A1%9C-%EB%92%A4%EC%97%90-%EB%B6%99%EC%97%AC%EC%95%BC-%EB%90%9C%EB%8B%A4.)
