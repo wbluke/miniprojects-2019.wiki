@@ -26,7 +26,7 @@
 7. 서버에서 내려준 json을 파싱하여 Article card template을 구성한 후, 화면에 그려준다.
 ```
 
-lastArticleId를 사용하는 이유나, 4번의 **무조건 0번 페이지**를 가져오는 것이 이해가 가지 않으실 수 있는데, 다음과 같은 상황을 가정해 보겠습니다.  
+lastArticleId를 사용하는 이유나, 6번의 **무조건 0번 페이지**를 가져오는 것이 이해가 가지 않으실 수 있는데, 다음과 같은 상황을 가정해 보겠습니다.  
 
 10번부터 1번 글까지 DB에 있고, 2개씩 끊어서 가져오려고 합니다.  
 아무 문제가 없다면, [10 9], [8 7], ... 의 순서로 잘 가져올 것입니다.  
@@ -76,6 +76,141 @@ Pagable 구현체인 PageRequest의 생성자는 Deprecated 상태라, static fa
 Page<Article> findArticlesByPages(@Param("lastArticleId") Long lastArticleId, Pageable pageable);
 ```
 
-위와 같이 JPQL로 구현하면 원하는 page를 가져올 수 있습니다.
+위와 같이 JPQL로 구현하면 원하는 page를 가져올 수 있습니다.  
+
+---
+
+### 아맞다 JPQL을 사용할 때는 연관관계를 고려하지 않는다고 했는데
+
+JPQL을 사용할 때 각별히 주의해야 할 점은 JPQL이 엔티티 간의 연관관계를 전혀 고려하지 않는다는 점입니다.  
+N+1 문제가 발생하는 주요 원인 중 하나인데요.  
+
+아무튼 제가 원하는 상황에서는 Article의 Member가 늘 같이 필요하기 때문에 JPQL의 fetch join을 사용하여 한 번에 가져오려고 했습니다.  
+그런데 pagination과 fetch join을 같이 사용하려고 하니 여러 가지 이슈들이 발생했습니다.  
+그래서 개발하다 말고 실험해 보았습니다.  
+
+**1. fetch join 사용**  
+
+다음과 같이 Article의 Member author를 같이 불러오기 위해 fetch join을 걸어보았습니다.  
+
+```java
+@Query(value = "SELECT a FROM Article a JOIN FETCH a.author WHERE a.id < :lastArticleId ORDER BY a.id DESC")
+Page<Article> findArticlesByPages(@Param("lastArticleId") Long lastArticleId, Pageable pageable);
+```
+
+그랬더니 바로 터지네요.  
+
+```console
+java.lang.IllegalArgumentException: Count query validation failed for method public abstract {메소드이름}
+```
+
+알아보니 pagination에서는 내부적으로 count query를 사용하는데(개수를 세야 하니까?), fetch join 쿼리로 바꾸는 순간 **야! 여기서는 count query가 뭐냐!** 하고 예외를 던진 것 같았습니다.  
+
+그래서 count query를 명시적으로 지정해 주었더니 잘 가지고 옵니다.  
+
+```java
+@Query(value = "SELECT a FROM Article a JOIN FETCH a.author WHERE a.id < :lastArticleId ORDER BY a.id DESC",
+        countQuery = "SELECT count(a) FROM Article a JOIN a.author WHERE a.id < :lastArticleId")
+Page<Article> findArticlesByPages(@Param("lastArticleId") Long lastArticleId, Pageable pageable);
+```
+
+**2. limit의 유무**
+
+검색 도중 cheese10yun님의 다음과 같은 글을 보았습니다.  
+[JPA Fetch Join 적용시 limit 동작하지 않는 이슈 - cheese10yun](https://cheese10yun.github.io/jpa-fetch-paging/)  
+
+결론부터 보자면
+```markdown
+1. @OneToMany 관계에서
+2. pagination을 하면서
+3. fetch join을 사용하면
+
+성능에 큰 문제가 생긴다.  
+```
+는 것입니다.  
+
+다시 보니 제가 위에서 다루었던 쿼리는 @ManyToOne 관계(Article -> Member)였고, 쿼리 로그도 보니 다음과 같이 마지막 order by 부분에 limit 도 잘 걸려 있었습니다.  
+
+```console
+Hibernate: 
+    select
+        article0_.id as id1_0_0_,
+        member1_.id as id1_4_1_,
+        article0_.created_date as created_2_0_0_,
+        article0_.last_modified_date as last_mod3_0_0_,
+        article0_.author as author6_0_0_,
+        article0_.contents as contents4_0_0_,
+        article0_.image_url as image_ur5_0_0_,
+        member1_.created_date as created_2_4_1_,
+        member1_.last_modified_date as last_mod3_4_1_,
+        member1_.email as email4_4_1_,
+        member1_.name as name5_4_1_,
+        member1_.nick_name as nick_nam6_4_1_,
+        member1_.password as password7_4_1_,
+        member1_.profile_image_url as profile_8_4_1_ 
+    from
+        article article0_ 
+    inner join
+        member member1_ 
+            on article0_.author=member1_.id 
+    where
+        article0_.id<? 
+    order by
+        article0_.id DESC limit ?
+```
+
+Article에는 @OneToMany 관계인 List<Comment>도 있어서, 안그래도 fetch join 걸어서 가져오려고 했는데 본 김에 실험해 보았습니다.  
+
+쿼리는 다음과 같이 날렸습니다.  
+
+```java
+@Query(value = "SELECT a FROM Article a JOIN FETCH a.comments WHERE a.id < :lastArticleId ORDER BY a.id DESC",
+        countQuery = "SELECT count(a) FROM Article a JOIN a.comments WHERE a.id < :lastArticleId")
+Page<Article> findArticlesByPages(@Param("lastArticleId") Long lastArticleId, Pageable pageable);
+```
+
+그랬더니 다음과 같은 경고가 뜨면서  
+
+```console
+08:59:15.368 [WARN ] [http-nio-8080-exec-7] [o.h.h.i.ast.QueryTranslatorImpl]
+- HHH000104: firstResult/maxResults specified with collection fetch; applying in memory!
+```
+
+limit 조건이 걸리지 않은 쿼리가 날아간 것을 볼 수 있었고,
+
+```console
+Hibernate: 
+    select
+        article0_.id as id1_0_0_,
+        comments1_.id as id1_1_1_,
+        article0_.created_date as created_2_0_0_,
+        article0_.last_modified_date as last_mod3_0_0_,
+        article0_.author as author6_0_0_,
+        article0_.contents as contents4_0_0_,
+        article0_.image_url as image_ur5_0_0_,
+        comments1_.created_date as created_2_1_1_,
+        comments1_.last_modified_date as last_mod3_1_1_,
+        comments1_.article_id as article_5_1_1_,
+        comments1_.commenter_id as commente6_1_1_,
+        comments1_.contents as contents4_1_1_,
+        comments1_.article_id as article_5_1_0__,
+        comments1_.id as id1_1_0__ 
+    from
+        article article0_ 
+    inner join
+        comment comments1_ 
+            on article0_.id=comments1_.article_id 
+    where
+        article0_.id<? 
+    order by
+        article0_.id DESC
+```
+
+결과도 올바르게 가져오지 못했습니다.  
+(제가 원하는 결과는 [5 4], [3 2] 이런 식이었는데, [1], [1] 이렇게 개수도 맞지 않고 id도 올바르지 않은 결과를 가져왔습니다.)  
+
+cheese10yun님의 글에 따르면 `Article 테이블을 FULL Scan 진행해서 애플리케이션 단에서 pagination size 만큼 limit을 조정`하기 때문인 듯 한데, 그건 그렇다 쳐도 왜 결과값을 제대로 가져오지 못했는지 까지는 알 수 없었습니다.  
+
+블로그 글은 결국 N+1 문제가 발생하더라도 Full Scan을 막는 것이 낫다는 결론이네요.  
 
 ... 계속 쓰는 중
