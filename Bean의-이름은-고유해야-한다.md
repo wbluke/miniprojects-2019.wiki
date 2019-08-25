@@ -57,7 +57,7 @@
 
     <img src="https://user-images.githubusercontent.com/25656510/63653060-d6918080-c7a2-11e9-8ed8-1f52b52e693c.png" width="650"/>
 ---
-### 출처
+### 참고 링크
 
 - [https://java.ihoney.pe.kr/530](https://java.ihoney.pe.kr/530)
 - [https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/Bean.html](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/Bean.html)
