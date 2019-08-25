@@ -11,7 +11,8 @@
 ### 방법
 
 @Bean 애너테이션의 name 또는 value 애트리뷰트를 사용
-`@Bean(value = "bean")`
+
+   ex) `@Bean(value = "anotherBean")`
 
 * name과 value의 차이
    * **name**: The name of this bean, or if several names, a primary bean name plus aliases.
